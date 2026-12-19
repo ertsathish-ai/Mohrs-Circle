@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohr's Circle Virtual Laboratory</title>
+<style>
+:root{--navy:#12324a;--teal:#087f8c;--line:#d9e2e9;--muted:#607384;--bg:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#203342}
+header{background:linear-gradient(120deg,#12324a,#176b78);color:white;padding:22px max(18px,calc((100% - 1250px)/2))}
+header h1{margin:8px 0;font-size:clamp(23px,4vw,34px)}header p{margin:0;color:#d9e9ef}
+main{max-width:1250px;margin:20px auto;padding:0 14px}.layout{display:grid;grid-template-columns:340px 1fr;gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #19384a0b}
+h2{font-size:17px;color:var(--navy);margin:0 0 12px}h3{font-size:15px;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:bold;color:#425b6b;margin:9px 0 5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd7df;border-radius:7px;font-size:14px;background:white;color:#203342}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+button{border:1px solid #cbd7df;background:white;color:#244256;padding:10px 13px;border-radius:7px;cursor:pointer;font-weight:bold}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{font-size:12px;background:#f1f7f8;padding:9px;border-radius:7px;margin-top:10px;color:#42606e}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#e8f2f5;color:#24566a;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:bold}
+.progress{height:7px;background:#e7edf2;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{height:100%;display:block;background:var(--teal);width:0}
+svg{width:100%;display:block;background:#fcfdff;border:1px solid var(--line);border-radius:8px}
+.stepbox{background:#f2f7fa;border-radius:9px;padding:13px;margin-top:12px;min-height:115px}.muted{color:var(--muted);line-height:1.55;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#f3f7fa;padding:10px;border-radius:8px;font-size:11px;color:#607384}.metric b{display:block;color:var(--navy);font-size:17px;margin-top:4px}
+.plot-title{display:flex;justify-content:space-between;align-items:center;margin:12px 0 7px}.legend{font-size:11px;color:var(--muted);margin-top:6px}
+.range-row{display:grid;grid-template-columns:1fr 75px;gap:8px;align-items:center}.range-row input[type=range]{padding:0}
+.tracker{margin-top:14px;border:1px solid var(--line);border-radius:9px;padding:12px;background:#fbfdfe}.tracker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}.tracker-value{background:#f0f6f8;padding:8px;border-radius:7px;font-size:11px;color:var(--muted)}.tracker-value b{display:block;font-size:14px;color:var(--navy);margin-top:3px}.table-wrap{overflow-x:auto;margin-top:9px}table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:center}th{background:#f0f5f7;color:#345365}.tracker-note{font-size:12px;line-height:1.5;color:#486273;margin:7px 0}.observation{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff}.observation-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.observation input{padding:8px}.method{background:#eef6f7;border-left:4px solid var(--teal);padding:10px;border-radius:6px;font-size:12px;line-height:1.55;margin:9px 0}
+/* Keep stage controls available while students scroll between the graph and instructions. */
+#stageControls{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:1000;background:#fffffff2;border:1px solid #cbd7df;border-radius:12px;box-shadow:0 4px 18px #19384a24;padding:9px 12px;margin:0;backdrop-filter:blur(8px);max-width:calc(100vw - 24px);justify-content:center}
+body{padding-bottom:76px}
+@media(max-width:600px){#stageControls{width:calc(100vw - 20px);gap:6px}#stageControls button{padding:9px 10px;font-size:12px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase">VM Mechanical Engineering Virtual Laboratory</div>
+<h1>Mohr's Circle – Plane Stress</h1><p>Strength of Materials · Guided six-stage experiment · MATLAB companion file</p></header>
+<main><div class="layout">
+<aside class="card">
+<h2>1. Stress condition</h2>
+<p class="small">Enter stresses in MPa. Tension is positive. Positive τxy follows the convention shown by point A on the circle.</p>
+<div class="grid2">
+<div><label>Normal stress σx (MPa)</label><input id="sx" type="number" value="80" step="any"></div>
+<div><label>Normal stress σy (MPa)</label><input id="sy" type="number" value="20" step="any"></div>
+<div><label>Shear stress τxy (MPa)</label><input id="tau" type="number" value="30" step="any"></div>
+<div><label>Element rotation θ (degrees)</label><input id="angle" type="number" value="0" step="1"></div>
+</div>
+<label>Rotate stress element</label><div class="range-row"><input id="slider" type="range" min="-180" max="180" value="0" step="1"><b id="sliderVal">0°</b></div>
+<div class="actions"><button class="primary" id="prepare">Prepare experiment</button><button id="reset">Reset</button></div>
+<div class="status" id="msg">Default example: σx = 80 MPa, σy = 20 MPa and τxy = 30 MPa.</div>
+<hr><h2>MATLAB companion</h2><p class="small">The MATLAB script independently calculates stress transformation, principal stresses and maximum shear stress, and plots Mohr's Circle.</p>
+<a href="vm_mohrs_circle_solver.m" download><button style="width:100%">Download MATLAB code (.m)</button></a>
+</aside>
+<section class="card">
+<div class="head"><h2 style="margin:0">2. Construction board</h2><span class="pill" id="badge">Not prepared</span></div>
+<div class="progress"><span id="bar"></span></div>
+<svg id="element" viewBox="0 0 900 245" role="img" aria-label="Rotating two dimensional stress element"></svg>
+<div class="plot-title"><h3 style="margin:0">Mohr's Circle</h3><span class="small">σ (MPa) horizontal · τ (MPa) vertical</span></div>
+<svg id="circle" viewBox="0 0 900 410" role="img" aria-label="Mohr circle plot with normal stress sigma tick labels and shear stress tau tick labels in MPa"></svg>
+<div class="legend">A = (σx, τxy) · B = (σy, −τxy) · C = circle centre · P = stress point at the selected element rotation.</div>
+<div class="tracker" id="angleTracker">
+<h3 style="margin:0">Angle and result tracker</h3>
+<p class="tracker-note"><b>How P is located:</b> rotate the physical element by θ. On Mohr’s Circle, move from A to P through 2θ in the clockwise direction for positive θ (with this sign convention). P gives the transformed stresses (σθ, τθ).</p>
+<div class="tracker-grid">
+<div class="tracker-value">Element angle θ<b id="trackTheta">0.00°</b></div>
+<div class="tracker-value">Mohr circle rotation<b id="trackMohr">0.00° clockwise</b></div>
+<div class="tracker-value">Point P = (σθ, τθ)<b id="trackPoint">(0.00, 0.00) MPa</b></div>
+</div>
+<div class="method"><b>How to read P from the graph:</b><br>1. From P, follow the <b>vertical dashed tracking line</b> down to the σ-axis. Read this horizontal coordinate as σθ.<br>2. From P, follow the <b>horizontal dashed tracking line</b> left to the τ-axis. Read this vertical coordinate as τθ.<br>3. Use the axis tick marks and units (MPa). The live coordinate printed beside P gives the precise calculated reference value. Manual graph readings may differ slightly due to scale resolution.</div>
+<div class="observation"><h3 style="margin:0 0 7px">Student observation – read values from graph</h3><p class="tracker-note">Enter the approximate values you read from the two axes. Then record the result to compare graphical readings with calculated values.</p><div class="observation-grid"><div><label for="graphSigma">Graph reading σθ (MPa)</label><input id="graphSigma" type="number" step="any" placeholder="Read from σ-axis"></div><div><label for="graphTau">Graph reading τθ (MPa)</label><input id="graphTau" type="number" step="any" placeholder="Read from τ-axis"></div></div></div>
+<div class="actions"><button class="primary" id="recordResult">Record this result</button><button id="clearResults">Clear tracker</button><button id="exportResults">Download results CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>θ (°)</th><th>−2θ (°)</th><th>Calculated σθ</th><th>Graph σθ</th><th>Error σ (%)</th><th>Calculated τθ</th><th>Graph τθ</th><th>Error τ (%)</th></tr></thead><tbody id="trackerRows"><tr><td colspan="9" style="text-align:center;color:#607384">No readings recorded. Adjust the angle, read P from the graph and click “Record this result”.</td></tr></tbody></table></div>
+</div><div id="constructionHint" class="status">Construction guide: prepare the experiment, then proceed to Stage 3. Each click of Next Step reveals the next construction operation.</div>
+<div class="stepbox"><h3 id="stitle">Ready to prepare</h3><div id="stext" class="muted">Enter a plane-stress condition and select Prepare experiment. Use Next Step to reveal the six stages. The experiment will not advance automatically.</div></div>
+<div class="actions" id="stageControls"><button id="prev" disabled>← Previous</button><button id="next" class="primary" disabled>Next Step →</button><button id="restart">Restart stages</button></div>
+<div class="metrics" id="metrics" style="display:none"></div>
+</section></div></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let stage=0,prepared=false,constructionStep=0;
+const recordedResults=[];
+const stages=[
+["Stage 1 – Introduction","A two-dimensional stress element has normal stresses σx and σy and in-plane shear stress τxy. Mohr's Circle is a graphical method used to find stresses on inclined planes. Review the rotating element and the sign convention."],
+["Stage 2 – Stress input","Enter σx, σy and τxy in MPa. Positive normal stress represents tension. The initial stress points are A = (σx, τxy) and B = (σy, −τxy). Select Prepare experiment after entering the values."],
+["Stage 3 – Construct Mohr's Circle","Follow the construction sequence using Next Step: (1) draw the stress axes; (2) plot A = (σx, τxy); (3) plot B = (σy, −τxy); (4) join A and B and locate C at the midpoint; (5) draw radius CA; (6) with C as centre and CA as radius, draw the circle; (7) identify the principal stress intercepts."],
+["Stage 4 – Stress transformation","Rotate the physical element by θ. The corresponding point moves through 2θ on Mohr's Circle. The transformed stresses are σθ = C + [(σx − σy)/2]cos(2θ) + τxy sin(2θ), and τθ = −[(σx − σy)/2]sin(2θ) + τxy cos(2θ). Adjust the angle control and observe both diagrams."],
+["Stage 5 – Principal stresses","At the principal planes, shear stress is zero. The principal stresses are σ1 = C + R and σ2 = C − R. The principal plane angle is θp = ½ atan2(2τxy, σx − σy). The second principal plane is 90° from the first."],
+["Stage 6 – Maximum shear stress","The maximum in-plane shear stress is τmax = R. It acts on planes 45° from the principal planes. The normal stress on these planes is the average normal stress C. Compare the values with the circle's top and bottom points."]
+];
+function vals(){
+ const sx=Number($('sx').value),sy=Number($('sy').value),t=Number($('tau').value),a=Number($('angle').value);
+ if(![sx,sy,t,a].every(Number.isFinite))throw Error("Enter valid numerical values in all fields.");
+ const c=(sx+sy)/2,d=(sx-sy)/2,r=Math.hypot(d,t),rad=a*Math.PI/180;
+ const st=c+d*Math.cos(2*rad)+t*Math.sin(2*rad);
+ const tt=-d*Math.sin(2*rad)+t*Math.cos(2*rad);
+ const p=c+r,q=c-r,theta=.5*Math.atan2(2*t,sx-sy)*180/Math.PI;
+ return {sx,sy,t,a,c,d,r,st,tt,p,q,theta};
+}
+function fmt(n){return Number(n).toFixed(2)}
+function drawElement(v){
+ const cx=450,cy=120,sz=66,ang=v.a*Math.PI/180;
+ const pts=[[-sz,-sz],[sz,-sz],[sz,sz],[-sz,sz]].map(([x,y])=>[cx+x*Math.cos(ang)+y*Math.sin(ang),cy-x*Math.sin(ang)+y*Math.cos(ang)]);
+ const poly=pts.map(p=>p.join(',')).join(' ');
+ const arrows=`<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#087f8c"/></marker></defs>`;
+ $('element').innerHTML=arrows+`<line x1="450" y1="12" x2="450" y2="225" stroke="#dbe4ea" stroke-dasharray="5 5"/><line x1="90" y1="120" x2="810" y2="120" stroke="#dbe4ea" stroke-dasharray="5 5"/><polygon points="${poly}" fill="#eaf3f6" stroke="#12324a" stroke-width="3"/>`+
+ `<text x="450" y="20" text-anchor="middle" fill="#526b7a" font-size="14">y</text><text x="820" y="125" fill="#526b7a" font-size="14">x</text>`+
+ `<text x="450" y="237" text-anchor="middle" fill="#526b7a" font-size="13">Element rotation θ = ${fmt(v.a)}°</text>`+
+ `<text x="450" y="112" text-anchor="middle" fill="#12324a" font-size="14" font-weight="bold">σθ = ${fmt(v.st)} MPa</text><text x="450" y="132" text-anchor="middle" fill="#12324a" font-size="13">τθ = ${fmt(v.tt)} MPa</text>`+
+ `<text x="450" y="53" text-anchor="middle" fill="#087f8c" font-size="12">Rotating stress element (schematic)</text>`;
+}
+function drawCircle(v){
+ const W=900,H=410,pad=65,span=Math.max(v.r*1.35,10);
+ const scale=Math.min((W-2*pad)/(2*span),(H-2*pad)/(2*span));
+ const X=x=>W/2+(x-v.c)*scale,Y=y=>H/2-y*scale;
+ const xmin=v.c-span,xmax=v.c+span,cx=X(v.c),cy=Y(0),rr=v.r*scale;
+ const ticks=[];
+ // Normal-stress (σ) tick marks and labels along the horizontal axis.
+ for(let i=0;i<=8;i++){
+   let x=xmin+(xmax-xmin)*i/8;
+   ticks.push(`<line x1="${X(x)}" y1="${pad/2}" x2="${X(x)}" y2="${H-pad/2}" stroke="#edf1f4"/><text x="${X(x)}" y="${H-22}" text-anchor="middle" font-size="11" fill="#607384">${fmt(x)}</text>`);
+ }
+ // Shear-stress (τ) tick marks and numeric labels on the vertical axis.
+ for(let i=0;i<=8;i++){
+   let y=-span+(2*span)*i/8, pyTick=Y(y);
+   ticks.push(`<line x1="${pad}" y1="${pyTick}" x2="${W-pad/2}" y2="${pyTick}" stroke="#edf1f4"/><text x="${X(0)-10}" y="${pyTick+4}" text-anchor="end" font-size="11" fill="#607384">${fmt(y)}</text>`);
+ }
+ const ax=X(v.sx),ay=Y(v.t),bx=X(v.sy),by=Y(-v.t),px=X(v.st),py=Y(v.tt);
+ const step=(stage===2?constructionStep:7);
+ const point=(x,y,color,label,dx=8,dy=-9)=>`<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="white" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" font-size="13" font-weight="bold" fill="${color}">${label}</text>`;
+ let drawing='';
+ if(step>=1){
+   drawing+=point(ax,ay,"#245fbd","A",8,-12)+`<text x="${ax+9}" y="${ay+7}" font-size="11" font-weight="bold" fill="#245fbd">(${fmt(v.sx)}, ${fmt(v.t)})</text>`;
+ }
+ if(step>=2){
+   drawing+=point(bx,by,"#7b4ab0","B",8,18)+`<text x="${bx+9}" y="${by+33}" font-size="11" font-weight="bold" fill="#7b4ab0">(${fmt(v.sy)}, ${fmt(-v.t)})</text>`;
+ }
+ if(step>=3)drawing+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#9aaab5" stroke-width="2" stroke-dasharray="5 4"/>`+point(cx,cy,"#12324a","C");
+ if(step>=4)drawing+=`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#d97706" stroke-width="3"/>`;
+ if(step>=5)drawing+=`<circle cx="${cx}" cy="${cy}" r="${Math.max(0,rr)}" fill="#e9f4f5" fill-opacity=".55" stroke="#087f8c" stroke-width="3"/>`;
+ if(step>=6)drawing+=point(X(v.p),cy,"#16804a","σ₁",5,18)+point(X(v.q),cy,"#16804a","σ₂",5,18);
+ if(stage>=3){
+   drawing+=`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#245fbd" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/><line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#d97706" stroke-width="3"/><line x1="${px}" y1="${py}" x2="${px}" y2="${cy}" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/><line x1="${px}" y1="${py}" x2="${X(0)}" y2="${py}" stroke="#16804a" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${px}" cy="${cy}" r="3.5" fill="#d97706"/><circle cx="${X(0)}" cy="${py}" r="3.5" fill="#16804a"/>`+point(px,py,"#d97706","P",9,17)+`<text x="${px+9}" y="${py+31}" font-size="11" fill="#9b560c">(${fmt(v.st)}, ${fmt(v.tt)}) MPa</text><text x="${px+7}" y="${cy-8}" font-size="11" fill="#b45d08">σθ</text><text x="${X(0)+7}" y="${py-7}" font-size="11" fill="#16804a">τθ</text>`;
+   const phiA=Math.atan2(v.t,v.d),phiP=Math.atan2(v.tt,v.st-v.c);
+   let delta=-2*v.a*Math.PI/180;
+   const rrArc=Math.max(22,Math.min(42,v.r*scale*.32));
+   const startX=cx+rrArc*Math.cos(phiA),startY=cy-rrArc*Math.sin(phiA);
+   const endX=cx+rrArc*Math.cos(phiA+delta),endY=cy-rrArc*Math.sin(phiA+delta);
+   const sweep=delta>=0?0:1,large=Math.abs(delta)>Math.PI?1:0;
+   drawing+=`<path d="M ${startX} ${startY} A ${rrArc} ${rrArc} 0 ${large} ${sweep} ${endX} ${endY}" fill="none" stroke="#d97706" stroke-width="2.5"/><text x="${cx+rrArc+8}" y="${cy-rrArc-7}" font-size="12" font-weight="bold" fill="#b45d08">−2θ = ${fmt(-2*v.a)}°</text>`;
+ }
+ $('circle').innerHTML=`<line x1="${pad}" y1="${cy}" x2="${W-pad/2}" y2="${cy}" stroke="#526b7a" stroke-width="1.5"/><line x1="${X(0)}" y1="${pad/2}" x2="${X(0)}" y2="${H-pad/2}" stroke="#526b7a" stroke-width="1.5"/>${ticks.join('')}`+
+ `<text x="${W-45}" y="${cy-10}" font-size="13" fill="#526b7a">σ</text><text x="${X(0)+9}" y="${pad/2+5}" font-size="13" fill="#526b7a">τ</text>${drawing}`+
+ `<text x="${pad}" y="20" font-size="12" fill="#607384">Construction radius R = ${fmt(v.r)} MPa</text>`;
+ const hints=[
+ "Step 1 of 7 – Draw the coordinate axes. Horizontal axis: normal stress σ. Vertical axis: shear stress τ.",
+ "Step 2 of 7 – Plot A = (σx, +τxy). Its coordinates are printed beside the point.",
+ "Step 3 of 7 – Plot B = (σy, −τxy). Its coordinates are printed beside the point.",
+ "Step 4 of 7 – Join A and B. Their midpoint is the centre C = ((σx + σy)/2, 0).",
+ "Step 5 of 7 – Draw CA. This is the radius R = √[((σx − σy)/2)² + τxy²].",
+ "Step 6 of 7 – With C as centre and CA as radius, draw the complete circle through A and B.",
+ "Step 7 of 7 – Extend the circle to the normal-stress axis. The intercepts are σ₁ = C + R and σ₂ = C − R."
+ ];
+ $('constructionHint').textContent=stage===2?hints[Math.min(constructionStep,6)]:
+   (stage>2?"Construction complete. Use the completed circle for stress transformation and principal-stress interpretation.":"Construction guide: prepare the experiment, then proceed to Stage 3. Each click of Next Step reveals the next construction operation.");
+}
+function update(){
+ try{const v=vals();drawElement(v);drawCircle(v);$('sliderVal').textContent=fmt(v.a)+'°';$('slider').value=Math.max(-180,Math.min(180,v.a));
+ $('metrics').innerHTML=[
+ ["Centre C",fmt(v.c)+" MPa"],["Radius R",fmt(v.r)+" MPa"],["Principal stress σ₁",fmt(v.p)+" MPa"],
+ ["Principal stress σ₂",fmt(v.q)+" MPa"],["Transformed σθ",fmt(v.st)+" MPa"],["Transformed τθ",fmt(v.tt)+" MPa"],
+ ["Principal plane θp",fmt(v.theta)+"°"],["Maximum shear τmax",fmt(v.r)+" MPa"],["Normal stress at τmax",fmt(v.c)+" MPa"]
+ ].map(([a,b])=>`<div class="metric">${a}<b>${b}</b></div>`).join('');
+ $('metrics').style.display='grid';
+ $('trackTheta').textContent=fmt(v.a)+'°';
+ $('trackMohr').textContent=fmt(Math.abs(2*v.a))+'° '+(v.a>=0?'clockwise':'counterclockwise');
+ $('trackPoint').textContent='('+fmt(v.st)+', '+fmt(v.tt)+') MPa';
+ $('msg').textContent='Values updated. P is located by rotating from A through −2θ on Mohr’s Circle.';
+ }catch(e){$('msg').textContent=e.message}
+}
+function renderStage(){
+ $('stitle').textContent=stages[stage][0];$('stext').textContent=stages[stage][1];
+ $('bar').style.width=((stage+1)/stages.length*100)+'%';$('badge').textContent=stage===2?`Stage 3 · Construction ${constructionStep+1}/7`:`Stage ${stage+1} of 6`;
+ $('prev').disabled=stage===0;$('next').disabled=stage===stages.length-1;
+}
+$('prepare').addEventListener('click',()=>{try{vals();prepared=true;stage=0;constructionStep=0;$('next').disabled=false;$('badge').textContent='Prepared';update();renderStage();}catch(e){$('msg').textContent=e.message}});
+function bringUpdatedGraphIntoView(){
+ // The fixed stage controls remain visible; bring the graph back into view after each step.
+ $('circle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('next').addEventListener('click',()=>{if(!prepared)return;if(stage===2&&constructionStep<6){constructionStep++;renderStage();update();bringUpdatedGraphIntoView();return;}if(stage<5){stage++;renderStage();update();bringUpdatedGraphIntoView();}});
+$('prev').addEventListener('click',()=>{if(!prepared)return;if(stage===2&&constructionStep>0){constructionStep--;renderStage();update();bringUpdatedGraphIntoView();return;}if(stage>0){stage--;if(stage===2)constructionStep=6;renderStage();update();bringUpdatedGraphIntoView();}});
+$('restart').addEventListener('click',()=>{stage=0;constructionStep=0;if(prepared){renderStage();update();}});
+$('reset').addEventListener('click',()=>{$('sx').value=80;$('sy').value=20;$('tau').value=30;$('angle').value=0;$('slider').value=0;prepared=false;stage=0;constructionStep=0;$('badge').textContent='Not prepared';$('bar').style.width='0';$('stitle').textContent='Ready to prepare';$('stext').textContent='Enter a plane-stress condition and select Prepare experiment. Use Next Step to reveal the six stages.';$('next').disabled=true;$('prev').disabled=true;update();});
+['sx','sy','tau','angle'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='angle')$('slider').value=$('angle').value;update();}));
+$('slider').addEventListener('input',()=>{$('angle').value=$('slider').value;update();});
+$('recordResult').addEventListener('click',()=>{try{const v=vals();const gs=$('graphSigma').value===''?null:Number($('graphSigma').value),gt=$('graphTau').value===''?null:Number($('graphTau').value);if((gs!==null&&!Number.isFinite(gs))||(gt!==null&&!Number.isFinite(gt)))throw Error('Enter valid graph readings.');recordedResults.push({theta:v.a,mohr:-2*v.a,sigma:v.st,tau:v.tt,graphSigma:gs,graphTau:gt,errorSigma:gs===null||Math.abs(v.st)<1e-9?null:Math.abs(gs-v.st)/Math.abs(v.st)*100,errorTau:gt===null||Math.abs(v.tt)<1e-9?null:Math.abs(gt-v.tt)/Math.abs(v.tt)*100});renderTracker();}catch(e){$('msg').textContent=e.message;}});
+$('clearResults').addEventListener('click',()=>{recordedResults.length=0;renderTracker();});
+$('exportResults').addEventListener('click',()=>{if(!recordedResults.length){$('msg').textContent='Record at least one result before downloading the CSV.';return;}const rows=[['No.','Element angle theta (deg)','Mohr rotation -2theta (deg)','Calculated sigma_theta (MPa)','Graph sigma_theta (MPa)','Sigma percentage error','Calculated tau_theta (MPa)','Graph tau_theta (MPa)','Tau percentage error'],...recordedResults.map((r,i)=>[i+1,r.theta,r.mohr,r.sigma,r.graphSigma??'',r.errorSigma??'',r.tau,r.graphTau??'',r.errorTau??''])];const csv=rows.map(row=>row.map(x=>String(x).includes(',')?'"'+String(x).replaceAll('"','""')+'"':x).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Mohrs_Circle_Observation_Tracker.csv';a.click();URL.revokeObjectURL(url);});
+function renderTracker(){const body=$('trackerRows');if(!recordedResults.length){body.innerHTML='<tr><td colspan="9" style="text-align:center;color:#607384">No readings recorded. Adjust the angle, read P from the graph and click “Record this result”.</td></tr>';return;}body.innerHTML=recordedResults.map((r,i)=>`<tr><td>${i+1}</td><td>${fmt(r.theta)}</td><td>${fmt(r.mohr)}</td><td>${fmt(r.sigma)}</td><td>${r.graphSigma===null?'—':fmt(r.graphSigma)}</td><td>${r.errorSigma===null?'—':fmt(r.errorSigma)+'%'}</td><td>${fmt(r.tau)}</td><td>${r.graphTau===null?'—':fmt(r.graphTau)}</td><td>${r.errorTau===null?'—':fmt(r.errorTau)+'%'}</td></tr>`).join('');}
+update();
+})();
+</script></body></html>
