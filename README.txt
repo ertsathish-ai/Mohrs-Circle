@@ -25,7 +25,7 @@ SCROLLING / NAVIGATION
 - Reduced-motion browser settings are respected.
 
 PDF REPORT CONTENT
-- Vel Tech Multi Tech Dr Rangarajan Dr Sakunthala Engineering
+- Vel Tech Multi Tech Dr. Rangarajan Dr. Sakunthala Engineering College
 - Department of Mechanical Engineering
 - 231ME421 - Strength of Materials
 - Mohr's Circle Report
